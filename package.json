@@ -1,0 +1,9 @@
+{
+  "name": "unlimited-otter-run",
+  "version": "2.0.0",
+  "description": "Mobile-first retro jungle 3-lane endless runner.",
+  "private": true,
+  "scripts": {
+    "verify": "node scripts/verify.mjs"
+  }
+}

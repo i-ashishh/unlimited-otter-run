@@ -1,0 +1,9 @@
+{
+  "name": "Unlimited Otter Run",
+  "short_name": "Otter Run",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#07150d",
+  "theme_color": "#73ff61",
+  "description": "Mobile-first retro jungle 3-lane endless runner."
+}

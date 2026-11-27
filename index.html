@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#07150d">
+    <meta name="description" content="Unlimited Otter Run — A retro jungle 3-lane endless runner with biomes, power-ups, missions, and Otter Den cosmetics.">
+    <link rel="manifest" href="manifest.webmanifest">
+    <title>Unlimited Otter Run - Jungle Adventure</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <canvas id="game" aria-label="Unlimited Otter Run game canvas"></canvas>
+    <div id="vignette" aria-hidden="true"></div>
+
+    <div id="hud">
+        <div id="score-panel" class="hud-panel">
+            <div class="hud-label">SCORE</div>
+            <div id="score-value" class="hud-value">00000</div>
+            <div class="hud-sub" id="coins-hud">COINS: 0</div>
+        </div>
+
+        <div id="biome-pill" class="biome-pill" aria-live="polite">EMERALD JUNGLE</div>
+
+        <div id="run-panel" class="hud-panel">
+            <div class="hud-label" id="right-hud-label">DISTANCE</div>
+            <div id="distance-value" class="hud-value">000 m</div>
+            <div class="hud-sub" id="mode-hud">CLASSIC</div>
+        </div>
+
+        <div id="powerup-hud" class="powerup-hud" aria-live="polite"></div>
+        <div id="combo" aria-live="polite">COMBO x2</div>
+        <div id="toast" class="toast" aria-live="polite"></div>
+
+        <div id="hint">A / D or ← / → LANES &nbsp;•&nbsp; W / ↑ / SPACE JUMP &nbsp;•&nbsp; S / ↓ DUCK &nbsp;•&nbsp; P PAUSE</div>
+        <button id="pause-button" type="button" aria-label="Pause game">Ⅱ</button>
+    </div>
+
+    <div id="touch-controls" aria-label="Touch controls">
+        <div class="touch-cluster" id="cluster-move">
+            <button class="touch-btn" data-action="left" type="button" aria-label="Move left">◀</button>
+            <button class="touch-btn" data-action="right" type="button" aria-label="Move right">▶</button>
+        </div>
+        <div class="touch-cluster" id="cluster-act">
+            <button class="touch-btn" data-action="jump" type="button" aria-label="Jump">▲</button>
+            <button class="touch-btn" data-action="duck" type="button" aria-label="Duck">▼</button>
+        </div>
+    </div>
+
+    <!-- MAIN MENU -->
+    <section id="start-screen" class="overlay active" aria-modal="true" role="dialog" aria-labelledby="title-main">
+        <div class="card">
+            <div class="eyebrow">JUNGLE ADVENTURE // v3.0</div>
+            <h1 id="title-main" class="title">UNLIMITED <span>OTTER RUN</span></h1>
+            <p class="subtitle">Dodge ruins, leap river gaps, slide under branches, grab power-ups, and explore 4 biomes!</p>
+
+            <div class="wallet-bar">
+                <span>PAW COINS: <strong id="menu-coins">0</strong></span>
+                <span>BEST: <strong id="menu-best">00000</strong></span>
+            </div>
+
+            <div class="mode-grid" role="radiogroup" aria-label="Game modes">
+                <button class="mode-chip active" data-mode="classic" type="button">CLASSIC</button>
+                <button class="mode-chip" data-mode="time_trial" type="button">TIME TRIAL (60s)</button>
+                <button class="mode-chip" data-mode="zen" type="button">ZEN RUN</button>
+                <button class="mode-chip" data-mode="daily" type="button">DAILY SEED</button>
+            </div>
+
+            <div class="menu-actions">
+                <button id="start-button" class="primary-btn" type="button">START RUN</button>
+                <div class="sub-btn-row">
+                    <button id="den-button" class="secondary-btn" type="button">OTTER DEN</button>
+                    <button id="missions-button" class="secondary-btn" type="button">MISSIONS</button>
+                    <button id="settings-button" class="secondary-btn" type="button">SETTINGS</button>
+                    <button id="tutorial-button" class="secondary-btn" type="button">HOW TO PLAY</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PAUSE SCREEN -->
+    <section id="pause-screen" class="overlay" aria-modal="true" role="dialog" aria-labelledby="title-pause">
+        <div class="card">
+            <div class="eyebrow">TIME HAS STOPPED</div>
+            <h2 id="title-pause" class="title small">PAUSED</h2>
+            <p class="subtitle">Take a breath. The jungle is waiting.</p>
+            <div class="menu-actions">
+                <button id="resume-button" class="primary-btn" type="button">RESUME</button>
+                <div class="sub-btn-row">
+                    <button id="pause-restart-button" class="secondary-btn" type="button">RESTART</button>
+                    <button id="pause-menu-button" class="secondary-btn" type="button">MAIN MENU</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- GAME OVER SCREEN -->
+    <section id="game-over-screen" class="overlay" aria-modal="true" role="dialog" aria-labelledby="title-over">
+        <div class="card">
+            <div class="eyebrow" id="over-eyebrow">THE JUNGLE WINS THIS ROUND</div>
+            <h2 id="title-over" class="title small">OTTER <span>CRASHED!</span></h2>
+            <div class="stats">
+                <div class="stat"><small>SCORE</small><strong id="final-score">00000</strong></div>
+                <div class="stat"><small>DISTANCE</small><strong id="final-distance">000 m</strong></div>
+                <div class="stat"><small>COINS</small><strong id="final-coins">0</strong></div>
+                <div class="stat"><small>BEST</small><strong id="best-score">00000</strong></div>
+            </div>
+            <div class="menu-actions">
+                <button id="restart-button" class="primary-btn" type="button">RUN AGAIN</button>
+                <button id="menu-button" class="secondary-btn" type="button">MAIN MENU</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- OTTER DEN (COSMETICS + LIVE PREVIEW) -->
+    <section id="den-screen" class="overlay" aria-modal="true" role="dialog" aria-labelledby="title-den">
+        <div class="card wide">
+            <div class="eyebrow">CUSTOMIZE YOUR OTTER</div>
+            <h2 id="title-den" class="title small">OTTER DEN</h2>
+            <div class="den-preview-wrap">
+                <canvas id="den-preview-canvas" width="160" height="150" aria-label="Live otter cosmetic preview"></canvas>
+                <div class="wallet-bar"><span>AVAILABLE COINS: <strong id="den-coins">0</strong></span></div>
+            </div>
+            <div id="den-grid" class="den-grid"></div>
+            <button id="den-close-button" class="primary-btn" type="button">BACK</button>
+        </div>
+    </section>
+
+    <!-- MISSIONS & ACHIEVEMENTS -->
+    <section id="missions-screen" class="overlay" aria-modal="true" role="dialog" aria-labelledby="title-missions">
+        <div class="card wide">
+            <div class="eyebrow" id="daily-seed-label">DAILY &amp; LIFETIME</div>
+            <h2 id="title-missions" class="title small">MISSIONS</h2>
+            <div id="missions-list" class="missions-list"></div>
+            <button id="missions-close-button" class="primary-btn" type="button">BACK</button>
+        </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="settings-screen" class="overlay" aria-modal="true" role="dialog" aria-labelledby="title-settings">
+        <div class="card">
+            <div class="eyebrow">PREFERENCES</div>
+            <h2 id="title-settings" class="title small">SETTINGS</h2>
+            <div class="settings-list">
+                <label class="setting-row">
+                    <span>Sound Effects</span>
+                    <button id="set-sound-btn" class="mode-chip active" type="button">ON</button>
+                </label>
+                <label class="setting-row">
+                    <span>Volume</span>
+                    <input id="set-volume" type="range" min="0" max="100" value="70" aria-label="Sound volume">
+                </label>
+                <label class="setting-row">
+                    <span>Haptic Feedback</span>
+                    <button id="set-haptic-btn" class="mode-chip active" type="button">ON</button>
+                </label>
+                <label class="setting-row">
+                    <span>Reduced Motion</span>
+                    <button id="set-motion-btn" class="mode-chip" type="button">OFF</button>
+                </label>
+                <label class="setting-row">
+                    <span>Touch Layout</span>
+                    <select id="set-layout" aria-label="Touch control placement">
+                        <option value="standard">Standard (Move L / Jump R)</option>
+                        <option value="swapped">Swapped (Jump L / Move R)</option>
+                        <option value="swipe">Swipe Only (Hide Buttons)</option>
+                    </select>
+                </label>
+            </div>
+            <button id="settings-close-button" class="primary-btn" type="button">SAVE &amp; BACK</button>
+        </div>
+    </section>
+
+    <!-- TUTORIAL -->
+    <section id="tutorial-screen" class="overlay" aria-modal="true" role="dialog" aria-labelledby="title-tutorial">
+        <div class="card">
+            <div class="eyebrow">FIELD GUIDE</div>
+            <h2 id="title-tutorial" class="title small">HOW TO PLAY</h2>
+            <div class="controls">
+                <div class="control-box"><strong>MOVE</strong><span>Swipe L/R, Tap ◀/▶, or A/D</span></div>
+                <div class="control-box"><strong>JUMP</strong><span>Swipe Up, Tap Screen/▲, or W/Space</span></div>
+                <div class="control-box"><strong>DUCK</strong><span>Swipe Down, Tap ▼, or S/↓</span></div>
+            </div>
+            <p class="subtitle">
+                <strong>Power-Ups:</strong> Magnet pulls coins, Shield absorbs 1 hit, Double Paw gives 2x coins, Lightning Dash blasts forward.<br>
+                <strong>Close Calls &amp; Surges:</strong> Dodge obstacles at the last moment for +40 bonus, and ride Rapid Surges every 400m!
+            </p>
+            <button id="tutorial-close-button" class="primary-btn" type="button">GOT IT</button>
+        </div>
+    </section>
+
+    <script src="script.js"></script>
+</body>
+</html>
